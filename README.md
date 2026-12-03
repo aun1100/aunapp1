@@ -32,9 +32,10 @@ JWT_SECRET_KEY=your-long-random-session-signing-secret
 ```
 
 Keep `SUPABASE_SERVICE_ROLE_KEY` and `JWT_SECRET_KEY` on the server; do not
-prefix them with `NEXT_PUBLIC_` or commit their values. The `password` column
-shown in the current table stores plaintext passwords; migrate to Supabase Auth
-or password hashes before using real accounts in production.
+prefix them with `NEXT_PUBLIC_` or commit their values. New registrations store
+passwords as scrypt hashes. Existing plaintext passwords can still log in, so
+replace those legacy credentials with hashed passwords or migrate to Supabase
+Auth before using real accounts in production.
 
 ## Learn More
 

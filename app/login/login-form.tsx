@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { clientLogin } from "../client";
 
 export default function LoginForm() {
@@ -78,6 +79,12 @@ export default function LoginForm() {
         >
           {isSubmitting ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
         </button>
+        <p className="text-center text-sm text-slate-600">
+          ยังไม่มีบัญชี?{" "}
+          <Link href="/register" className="font-semibold text-[#0d5c91] hover:underline">
+            สมัครสมาชิก
+          </Link>
+        </p>
       </form>
     </main>
   );
