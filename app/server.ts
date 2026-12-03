@@ -17,8 +17,12 @@ interface SessionPayload extends AuthenticatedUser {
 
 function getJwtSecret() {
   const secret = process.env.JWT_SECRET_KEY;
-  if (!secret) {
-    throw new Error("JWT_SECRET_KEY is not configured");
+  if (
+    !secret ||
+    secret.length < 32 ||
+    /your[-_ ]|<[^>]*>|placeholder|change.?me|replace.?me/i.test(secret)
+  ) {
+    throw new Error("JWT_SECRET_KEY must be configured with a random value of at least 32 characters");
   }
   return secret;
 }
