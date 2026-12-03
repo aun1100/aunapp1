@@ -58,6 +58,17 @@ function getSupabaseConfig(): SupabaseConfig {
   const serviceRoleKey =
     process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   const jwtSecret = process.env.JWT_SECRET_KEY;
+  if (
+    serviceRoleKey &&
+    (serviceRoleKey === process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+      serviceRoleKey.startsWith("sb_publishable_"))
+  ) {
+    return {
+      error:
+        "SUPABASE_SECRET_KEY ต้องเป็น Secret API key จาก Supabase ไม่ใช่ Publishable key",
+    };
+  }
+
   const isPlaceholder = (value: string | undefined) =>
     !value || /your[-_ ]|<[^>]*>|placeholder|change.?me|replace.?me/i.test(value);
   const missingConfig = [
@@ -123,6 +134,13 @@ export async function registerUser(
 
   if (lookupError) {
     console.error("Supabase tbluser registration lookup failed:", lookupError.message);
+    if (lookupError.code === "42501") {
+      return {
+        success: false,
+        message:
+          "Supabase ยังไม่มีสิทธิ์อ่านตาราง tbluser ให้รันไฟล์ supabase/grant-tbluser-access.sql ใน Supabase SQL Editor",
+      };
+    }
     return { success: false, message: "ตรวจสอบชื่อผู้ใช้ไม่สำเร็จ กรุณาลองใหม่" };
   }
   if (existingUser) {
@@ -137,6 +155,13 @@ export async function registerUser(
 
   if (error || !data) {
     console.error("Supabase tbluser registration failed:", error?.message ?? "No user returned");
+    if (error?.code === "42501") {
+      return {
+        success: false,
+        message:
+          "Supabase ยังไม่มีสิทธิ์เขียนตาราง tbluser ให้รันไฟล์ supabase/grant-tbluser-access.sql ใน Supabase SQL Editor",
+      };
+    }
     if (error?.code === "23505") {
       return { success: false, message: "ชื่อผู้ใช้นี้มีคนใช้แล้ว" };
     }
@@ -167,6 +192,13 @@ export async function loginUser(username: string, password: string): Promise<Log
 
   if (error) {
     console.error("Supabase tbluser lookup failed:", error.message);
+    if (error.code === "42501") {
+      return {
+        success: false,
+        message:
+          "Supabase ยังไม่มีสิทธิ์อ่านตาราง tbluser ให้รันไฟล์ supabase/grant-tbluser-access.sql ใน Supabase SQL Editor",
+      };
+    }
     return { success: false, message: "ตรวจสอบข้อมูลผู้ใช้ไม่สำเร็จ กรุณาลองใหม่" };
   }
 

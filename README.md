@@ -40,6 +40,11 @@ scrypt hashes. Existing plaintext passwords can still log in, so replace those
 legacy credentials with hashed passwords or migrate to Supabase Auth before
 using real accounts in production.
 
+If Supabase reports `permission denied for table tbluser`, run
+`supabase/grant-tbluser-access.sql` in the Supabase SQL Editor. This grants the
+server role only the table and identity-sequence access needed by login and
+registration.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
