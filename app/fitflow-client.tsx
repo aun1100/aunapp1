@@ -123,7 +123,7 @@ const WORKOUT_CATALOG: WorkoutItem[] = [
   },
 ];
 
-export default function FitFlowApp() {
+export default function FitFlowApp({ displayName }: { displayName: string }) {
   const [activeTab, setActiveTab] = useState<TabType>("home");
 
   const [todayCalories, setTodayCalories] = useState<number>(350);
@@ -283,7 +283,7 @@ export default function FitFlowApp() {
 
               <div className="flex justify-between items-center">
                 <h1 className="text-xl font-bold leading-snug">
-                  สวัสดี,
+                  สวัสดี, {displayName}
                   <br />
                   ยินดีต้อนรับกลับมา!
                 </h1>

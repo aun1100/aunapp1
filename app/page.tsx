@@ -5,9 +5,9 @@ import { getServerAuthSession } from "./server";
 export default async function HomePage() {
   const session = await getServerAuthSession();
 
-  if (!session.isAuthenticated) {
+  if (!session.isAuthenticated || !session.user) {
     redirect("/login");
   }
 
-  return <FitFlowClient />;
+  return <FitFlowClient displayName={session.user.name} />;
 }

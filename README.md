@@ -20,6 +20,22 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Supabase login
+
+The login form checks the `public.tbluser` table using its `username` and
+`password` columns. Add these values to the project-root `.env.local` file:
+
+```env
+SUPABASE_URL=your-supabase-project-url
+SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+JWT_SECRET_KEY=your-long-random-session-signing-secret
+```
+
+Keep `SUPABASE_SERVICE_ROLE_KEY` and `JWT_SECRET_KEY` on the server; do not
+prefix them with `NEXT_PUBLIC_` or commit their values. The `password` column
+shown in the current table stores plaintext passwords; migrate to Supabase Auth
+or password hashes before using real accounts in production.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

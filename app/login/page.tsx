@@ -5,7 +5,7 @@ import { getServerAuthSession } from "../server";
 export default async function LoginPage() {
   const session = await getServerAuthSession();
 
-  if (session.isAuthenticated) {
+  if (session.isAuthenticated && session.user) {
     redirect("/");
   }
 

@@ -1,23 +1,33 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState, type FormEvent } from "react";
 import { clientLogin } from "../client";
 
 export default function LoginForm() {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const result = clientLogin(email, password);
+    setError("");
+    setIsSubmitting(true);
 
-    if (!result.success) {
-      setError(result.message ?? "เข้าสู่ระบบไม่สำเร็จ");
-      return;
+    try {
+      const result = await clientLogin(username, password);
+      if (!result.success) {
+        setError(result.message);
+        return;
+      }
+
+      window.location.assign("/");
+    } catch (submitError) {
+      console.error("Login request failed:", submitError);
+      setError("เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    window.location.assign("/");
   };
 
   return (
@@ -32,13 +42,13 @@ export default function LoginForm() {
         </div>
 
         <label className="block space-y-1 text-sm font-medium text-slate-700">
-          อีเมล
+          ชื่อผู้ใช้
           <input
-            type="email"
-            autoComplete="email"
+            type="text"
+            autoComplete="username"
             required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
             className="w-full rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-[#0d5c91]"
           />
         </label>
@@ -63,9 +73,10 @@ export default function LoginForm() {
 
         <button
           type="submit"
-          className="w-full rounded-xl bg-[#0d5c91] py-2.5 font-bold text-white hover:bg-[#094b78]"
+          disabled={isSubmitting}
+          className="w-full rounded-xl bg-[#0d5c91] py-2.5 font-bold text-white hover:bg-[#094b78] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          เข้าสู่ระบบ
+          {isSubmitting ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
         </button>
       </form>
     </main>
