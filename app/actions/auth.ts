@@ -33,9 +33,14 @@ export async function loginUser(username: string, password: string): Promise<Log
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const jwtSecret = process.env.JWT_SECRET_KEY;
   if (!supabaseUrl || !serviceRoleKey || !jwtSecret) {
+    const missingConfig = [
+      !supabaseUrl && "SUPABASE_URL",
+      !serviceRoleKey && "SUPABASE_SERVICE_ROLE_KEY",
+      !jwtSecret && "JWT_SECRET_KEY",
+    ].filter((key): key is string => Boolean(key));
     return {
       success: false,
-      message: "ระบบล็อกอินยังไม่ได้ตั้งค่า Supabase หรือ JWT_SECRET_KEY",
+      message: `กรุณาตั้งค่า ${missingConfig.join(", ")} ใน .env.local ที่ root โปรเจกต์ แล้ว restart server`,
     };
   }
 
