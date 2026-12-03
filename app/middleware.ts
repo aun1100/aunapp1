@@ -1,37 +1,27 @@
-import { createServerClient } from "@supabase/ssr";
-import { type NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+export function middleware(request: NextRequest) {
+  const token = request.cookies.get("fitflow_token");
+  const { pathname } = request.url ? new URL(request.url) : { pathname: "" };
 
-export const createClient = (request: NextRequest) => {
-  // Create an unmodified response
-  let supabaseResponse = NextResponse.next({
-    request: {
-      headers: request.headers,
-    },
-  });
+  // ถ้าพยายามเข้าหน้าหลักหรือแดชบอร์ดโดยไม่มี Token ให้ดีดไปหน้า Login
+  const isProtectedPath = pathname === "/" || pathname.startsWith("/dashboard");
+  const isLoginPath = pathname === "/login";
 
-  const supabase = createServerClient(
-    supabaseUrl!,
-    supabaseKey!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll()
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({
-            request,
-          })
-          cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
-          )
-        },
-      },
-    },
-  );
+  if (isProtectedPath && !token) {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
 
-  return supabaseResponse
+  // ถ้าล็อกอินแล้วแต่พยายามกลับไปหน้า Login ให้ดีดกลับหน้าหลัก
+  if (isLoginPath && token) {
+    return NextResponse.redirect(new URL("/", request.url));
+  }
+
+  return NextResponse.next();
+}
+
+// กำหนดเส้นทางที่ให้ Middleware ทำงาน
+export const config = {
+  matcher: ["/", "/login", "/dashboard/:path*"],
 };
