@@ -55,13 +55,15 @@ type SupabaseConfig =
 
 function getSupabaseConfig(): SupabaseConfig {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const serviceRoleKey =
+    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   const jwtSecret = process.env.JWT_SECRET_KEY;
   const isPlaceholder = (value: string | undefined) =>
     !value || /your[-_ ]|<[^>]*>|placeholder|change.?me|replace.?me/i.test(value);
   const missingConfig = [
     isPlaceholder(url) && "SUPABASE_URL or NEXT_PUBLIC_SUPABASE_URL",
-    isPlaceholder(serviceRoleKey) && "SUPABASE_SERVICE_ROLE_KEY",
+    isPlaceholder(serviceRoleKey) &&
+      "SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY (server-only secret key)",
     (isPlaceholder(jwtSecret) || (jwtSecret?.length ?? 0) < 32) && "JWT_SECRET_KEY (at least 32 characters)",
   ].filter((key): key is string => Boolean(key));
 

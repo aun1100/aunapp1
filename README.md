@@ -27,15 +27,18 @@ The login form checks the `public.tbluser` table using its `username` and
 
 ```env
 SUPABASE_URL=your-supabase-project-url
-SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+SUPABASE_SECRET_KEY=your-supabase-secret-key
 JWT_SECRET_KEY=your-long-random-session-signing-secret
 ```
 
-Keep `SUPABASE_SERVICE_ROLE_KEY` and `JWT_SECRET_KEY` on the server; do not
-prefix them with `NEXT_PUBLIC_` or commit their values. New registrations store
-passwords as scrypt hashes. Existing plaintext passwords can still log in, so
-replace those legacy credentials with hashed passwords or migrate to Supabase
-Auth before using real accounts in production.
+Use Supabase's Secret API key (`sb_secret_...`) or the legacy service-role key
+for `SUPABASE_SECRET_KEY` (the server also accepts
+`SUPABASE_SERVICE_ROLE_KEY`). Never use the publishable key for this value.
+Keep the secret key and `JWT_SECRET_KEY` on the server; do not prefix them with
+`NEXT_PUBLIC_` or commit their values. New registrations store passwords as
+scrypt hashes. Existing plaintext passwords can still log in, so replace those
+legacy credentials with hashed passwords or migrate to Supabase Auth before
+using real accounts in production.
 
 ## Learn More
 
