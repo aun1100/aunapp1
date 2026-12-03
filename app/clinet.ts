@@ -18,22 +18,10 @@ export function clientLogin(email: string, password: string): { success: boolean
     name: email.split("@")[0],
   };
 
-  // บันทึกทั้ง Cookie และ LocalStorage เพื่อให้ทำงานได้ทั้ง Client และ Server
   document.cookie = `fitflow_token=logged_in_${Date.now()}; path=/; max-age=86400; SameSite=Lax`;
   localStorage.setItem("fitflow_user", JSON.stringify(userData));
 
   return { success: true };
-}
-
-export function getClientUser(): UserSession | null {
-  if (typeof window === "undefined") return null;
-  const raw = localStorage.getItem("fitflow_user");
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
 }
 
 export function clientLogout() {

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { clientLogin } from "../../lib/client";
+import { clientLogin } from "../clinent";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("demo@fitflow.com");
@@ -12,7 +12,6 @@ export default function LoginPage() {
     e.preventDefault();
     const result = clientLogin(email, password);
     if (result.success) {
-      // ใช้ window.location.href เพื่อให้ Middleware อ่าน Cookie ใหม่ได้ทันที 100%
       window.location.href = "/";
     } else {
       setError(result.message || "เข้าสู่ระบบไม่สำเร็จ");
